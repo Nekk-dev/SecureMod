@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "securemod",
+  "version": "${version}",
+  "name": "SecureMod",
+  "description": "Client-side privacy mod: spoofs the client brand and filters outbound mod/channel identification payloads. Configurable in-game through Mod Menu.",
+  "authors": ["Nekk-dev"],
+  "contact": {
+    "sources": "https://github.com/Nekk-dev/SecureMod"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.nekk.securemod.SecureModClient"],
+    "modmenu": ["dev.nekk.securemod.gui.ModMenuIntegration"]
+  },
+  "mixins": [
+    {
+      "config": "securemod.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
