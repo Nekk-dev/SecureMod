@@ -50,7 +50,7 @@ Login-phase queries (a server asking for mod/channel info before you join) are a
 ## How it works (audit guide)
 
 * `mixin/ConnectionMixin` - the only outbound-packet mixin. Wraps `Connection#sendPacket(Packet, ChannelFutureListener, boolean)`, the last stop of every outbound packet (this is the same method Fabric API's networking module hooks).
-* `filter/OutboundPacketFilter` - only inspects `ServerboundCustomPayloadPacket`; everything else passes untouched. Brand payloads are replaced, register lists filtered, other payloads dropped unless allowed. Any exception is logged and the original packet is sent.
+* `filter/OutboundPacketFilter` - only inspects `ServerboundCustomPayloadPacket` and `ServerboundCustomQueryAnswerPacket`; everything else passes untouched. Brand payloads are replaced, register lists filtered, other payloads dropped unless allowed. Any exception is logged and the original packet is sent.
 * `filter/ChannelMatcher` - pure Java allow-list matching.
 * `mixin/ClientPacketListenerMixin`, `ClientLanguageMixin`, `KeyMappingMixin` + `probe/TranslationProbeGuard` - the sign-probe guard: armed only for the duration of `handleOpenSignEditor` on that thread, hides non-vanilla translation keys/keybinds.
 * `config/*` - Gson-based load/save; a corrupt file is logged and defaults are used without overwriting it.
