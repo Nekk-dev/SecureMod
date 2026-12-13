@@ -1,6 +1,6 @@
 package dev.nekk.securemod.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import dev.nekk.securemod.probe.TranslationProbeGuard;
 import net.minecraft.client.resources.language.ClientLanguage;
