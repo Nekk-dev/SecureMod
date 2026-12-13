@@ -9,6 +9,7 @@
     "sources": "https://github.com/Nekk-dev/SecureMod"
   },
   "license": "MIT",
+  "icon": "assets/securemod/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.nekk.securemod.SecureModClient"],

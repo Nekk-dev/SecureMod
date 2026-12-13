@@ -28,6 +28,7 @@ public final class PrivacyConfigScreen extends Screen {
 	private Button spoofButton;
 	private Button filterButton;
 	private Button logButton;
+	private Button signButton;
 	private EditBox brandBox;
 	private EditBox channelsBox;
 
@@ -42,12 +43,14 @@ public final class PrivacyConfigScreen extends Screen {
 		int left = cx - 154;
 		int right = cx + 4;
 
-		enabledButton = addRenderableWidget(toggle(left, 36, "Enabled", () -> config.enabled, v -> config.enabled = v));
-		spoofButton = addRenderableWidget(toggle(right, 36, "Spoof Brand", () -> config.spoofBrand, v -> config.spoofBrand = v));
-		filterButton = addRenderableWidget(toggle(left, 60, "Filter Custom Payloads", () -> config.filterCustomPayloads, v -> config.filterCustomPayloads = v));
-		logButton = addRenderableWidget(toggle(right, 60, "Log Filtered Packets", () -> config.logFilteredPackets, v -> config.logFilteredPackets = v));
+		enabledButton = addRenderableWidget(toggle(left, 32, "Enabled", () -> config.enabled, v -> config.enabled = v));
+		spoofButton = addRenderableWidget(toggle(right, 32, "Spoof Brand", () -> config.spoofBrand, v -> config.spoofBrand = v));
+		filterButton = addRenderableWidget(toggle(left, 56, "Filter Custom Payloads", () -> config.filterCustomPayloads, v -> config.filterCustomPayloads = v));
+		logButton = addRenderableWidget(toggle(right, 56, "Log Filtered Packets", () -> config.logFilteredPackets, v -> config.logFilteredPackets = v));
 
-		brandBox = new EditBox(this.font, left, 100, 308, 20, Component.literal("Client Brand Value"));
+		signButton = addRenderableWidget(toggle(left, 80, "Block Sign Probe", () -> config.blockSignTranslationProbe, v -> config.blockSignTranslationProbe = v));
+
+		brandBox = new EditBox(this.font, left, 117, 308, 20, Component.literal("Client Brand Value"));
 		brandBox.setMaxLength(64);
 		brandBox.setValue(config.clientBrandValue);
 		brandBox.setResponder(text -> {
@@ -57,7 +60,7 @@ public final class PrivacyConfigScreen extends Screen {
 		});
 		addRenderableWidget(brandBox);
 
-		channelsBox = new EditBox(this.font, left, 138, 308, 20, Component.literal("Allowed Channels"));
+		channelsBox = new EditBox(this.font, left, 153, 308, 20, Component.literal("Allowed Channels"));
 		channelsBox.setMaxLength(4096);
 		channelsBox.setValue(String.join(", ", config.allowedChannels));
 		channelsBox.setResponder(text -> {
@@ -67,9 +70,9 @@ public final class PrivacyConfigScreen extends Screen {
 		addRenderableWidget(channelsBox);
 
 		addRenderableWidget(Button.builder(Component.literal("Reset to Defaults"), b -> resetToDefaults())
-				.bounds(left, 170, 150, 20).build());
+				.bounds(left, 182, 150, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Save & Close"), b -> onClose())
-				.bounds(right, 170, 150, 20).build());
+				.bounds(right, 182, 150, 20).build());
 	}
 
 	/** Builds an ON/OFF button that flips the setting, saves, and refreshes its own label. */
@@ -93,6 +96,7 @@ public final class PrivacyConfigScreen extends Screen {
 		spoofButton.setMessage(toggleLabel("Spoof Brand", config.spoofBrand));
 		filterButton.setMessage(toggleLabel("Filter Custom Payloads", config.filterCustomPayloads));
 		logButton.setMessage(toggleLabel("Log Filtered Packets", config.logFilteredPackets));
+		signButton.setMessage(toggleLabel("Block Sign Probe", config.blockSignTranslationProbe));
 		// setValue fires the responders, which save the same default values again - harmless.
 		brandBox.setValue(config.clientBrandValue);
 		channelsBox.setValue(String.join(", ", config.allowedChannels));
@@ -115,9 +119,9 @@ public final class PrivacyConfigScreen extends Screen {
 
 		String title = this.title.getString();
 		graphics.text(this.font, title, cx - this.font.width(title) / 2, 16, WHITE, true);
-		graphics.text(this.font, "Client Brand Value (sent to servers instead of the real one)", left, 88, GRAY, true);
-		graphics.text(this.font, "Allowed Channels (comma-separated; ns:path, ns:* or ns)", left, 126, GRAY, true);
-		graphics.text(this.font, "Changes are saved automatically.", left, 196, GRAY, true);
+		graphics.text(this.font, "Client Brand Value (sent to servers instead of the real one)", left, 105, GRAY, true);
+		graphics.text(this.font, "Allowed Channels (comma-separated; ns:path, ns:* or ns)", left, 141, GRAY, true);
+		graphics.text(this.font, "Changes are saved automatically.", left, 208, GRAY, true);
 	}
 
 	@Override

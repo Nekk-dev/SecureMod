@@ -32,17 +32,27 @@ The jar is `build/libs/securemod-1.0.0.jar` (the `-sources` jar next to it can b
 | `client_brand_value` | `"vanilla"` | The brand to send. |
 | `filter_custom_payloads` | `true` | Drop outbound custom payloads on channels that are not allowed, and remove disallowed channels from `minecraft:register`. |
 | `allowed_channels` | `["minecraft:brand", "minecraft:register"]` | Channels that may leave the client. `ns:path`, `ns:*` or bare `ns`. |
+| `block_sign_translation_probe` | `true` | Make sign-editor translation/keybind probes (MC-265322) resolve like a vanilla client. See below. |
 | `log_filtered_packets` | `false` | Log each blocked/modified payload to `latest.log` (`[filtered] ...`). |
 
 With the defaults, a server sees brand `vanilla` and no mod channels. Servers that require a mod channel (for example Fabric registry sync) need that channel added to `allowed_channels`.
 
 The in-game screen (Mods button, then SecureMod's config button) saves after every change; "Save & Close" returns to the previous screen. Reading `latest.log` for `Outbound packet hook is active` confirms the mixin attached.
 
+## Sign translation probe (MC-265322)
+
+Some servers open a sign editor on your client with text like `{"translate":"key.somemod.open","fallback":"apple"}` or `{"keybind":"key.somemod.open"}`. The client resolves it locally and sends the answer back, so a modded client answers differently from a vanilla one (translated mod text, the bound key, language). While `block_sign_translation_probe` is on, every translation key and keybind that does not exist in vanilla's `en_us.json` is treated as unknown **only while a sign editor is being opened**: you answer `apple` (the fallback) or the raw key, exactly like vanilla. Everything else in the game is unaffected.
+
+Limits: vanilla keys still resolve in your own language/resource pack, as they would on a vanilla client. If `latest.log` shows `Sign-probe guard ready`, the guard loaded; with `log_filtered_packets` on, each hidden key is logged as `[filtered] Sign probe: ...`.
+
+Login-phase queries (a server asking for mod/channel info before you join) are answered with an empty answer, like vanilla, when `filter_custom_payloads` is on.
+
 ## How it works (audit guide)
 
-* `mixin/ConnectionMixin` - the **only** mixin. Wraps `Connection#sendPacket(Packet, ChannelFutureListener, boolean)`, the last stop of every outbound packet (this is the same method Fabric API's networking module hooks).
+* `mixin/ConnectionMixin` - the only outbound-packet mixin. Wraps `Connection#sendPacket(Packet, ChannelFutureListener, boolean)`, the last stop of every outbound packet (this is the same method Fabric API's networking module hooks).
 * `filter/OutboundPacketFilter` - only inspects `ServerboundCustomPayloadPacket`; everything else passes untouched. Brand payloads are replaced, register lists filtered, other payloads dropped unless allowed. Any exception is logged and the original packet is sent.
 * `filter/ChannelMatcher` - pure Java allow-list matching.
+* `mixin/ClientPacketListenerMixin`, `ClientLanguageMixin`, `KeyMappingMixin` + `probe/TranslationProbeGuard` - the sign-probe guard: armed only for the duration of `handleOpenSignEditor` on that thread, hides non-vanilla translation keys/keybinds.
 * `config/*` - Gson-based load/save; a corrupt file is logged and defaults are used without overwriting it.
 * `gui/PrivacyConfigScreen` - vanilla `Screen`, no Cloth Config. `gui/ModMenuIntegration` is the only class touching Mod Menu and is only loaded by Mod Menu, so the mod works without it.
 

@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.BrandPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -16,8 +17,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Decides what happens to every outbound packet. Called from {@code ConnectionMixin}.
  *
- * <p>Only {@link ServerboundCustomPayloadPacket} is ever inspected; every other packet is
- * returned untouched. Three kinds of custom payload are recognised:
+ * <p>Only {@link ServerboundCustomPayloadPacket} and {@link ServerboundCustomQueryAnswerPacket}
+ * (login-phase answers) are ever inspected; every other packet is returned untouched. Three kinds
+ * of custom payload are recognised:
  * <ol>
  *   <li>{@code minecraft:brand} ({@link BrandPayload}): brand string is replaced.</li>
  *   <li>{@code minecraft:register} / {@code minecraft:unregister}: the channel list inside is
@@ -47,7 +49,13 @@ public final class OutboundPacketFilter {
 		}
 
 		PrivacyConfig cfg = ConfigManager.get();
-		if (!cfg.enabled || !(packet instanceof ServerboundCustomPayloadPacket custom)) {
+		if (!cfg.enabled) {
+			return packet;
+		}
+		if (packet instanceof ServerboundCustomQueryAnswerPacket answer) {
+			return handleLoginQueryAnswer(cfg, answer);
+		}
+		if (!(packet instanceof ServerboundCustomPayloadPacket custom)) {
 			return packet;
 		}
 
@@ -66,6 +74,19 @@ public final class OutboundPacketFilter {
 			return null;
 		}
 		return custom;
+	}
+
+	/**
+	 * Login-phase custom queries (a server asking "which mods/channels do you have?" before
+	 * you even join) are answered by Fabric API with real data. A vanilla client answers every
+	 * query with an empty answer, so when filtering is on we do the same.
+	 */
+	private static Packet<?> handleLoginQueryAnswer(PrivacyConfig cfg, ServerboundCustomQueryAnswerPacket answer) {
+		if (cfg.filterCustomPayloads && answer.payload() != null) {
+			logAction(cfg, "Replaced login query answer (id " + answer.transactionId() + ") with an empty answer");
+			return new ServerboundCustomQueryAnswerPacket(answer.transactionId(), null);
+		}
+		return answer;
 	}
 
 	private static Packet<?> handleBrand(PrivacyConfig cfg, List<String> allowed,

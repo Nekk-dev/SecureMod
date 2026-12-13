@@ -39,6 +39,14 @@ public final class PrivacyConfig {
 	@SerializedName("allowed_channels")
 	public volatile List<String> allowedChannels = new ArrayList<>(DEFAULT_ALLOWED_CHANNELS);
 
+	/**
+	 * Make sign-editor translation/keybind probes (MC-265322) resolve exactly as on a vanilla
+	 * client: unknown keys come back as their fallback (or the raw key) instead of leaking
+	 * this client's modded translations and keybinds.
+	 */
+	@SerializedName("block_sign_translation_probe")
+	public volatile boolean blockSignTranslationProbe = true;
+
 	/** Log every blocked or modified outbound payload to latest.log. */
 	@SerializedName("log_filtered_packets")
 	public volatile boolean logFilteredPackets = false;
@@ -64,6 +72,7 @@ public final class PrivacyConfig {
 		clientBrandValue = d.clientBrandValue;
 		filterCustomPayloads = d.filterCustomPayloads;
 		allowedChannels = d.allowedChannels;
+		blockSignTranslationProbe = d.blockSignTranslationProbe;
 		logFilteredPackets = d.logFilteredPackets;
 	}
 }

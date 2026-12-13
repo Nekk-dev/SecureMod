@@ -7,7 +7,10 @@
     "defaultRequire": 0
   },
   "client": [
-    "ConnectionMixin"
+    "ClientLanguageMixin",
+    "ClientPacketListenerMixin",
+    "ConnectionMixin",
+    "KeyMappingMixin"
   ],
   "mixins": []
 }
