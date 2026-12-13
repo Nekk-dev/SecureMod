@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.nekk.securemod.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 0
+  },
+  "client": [
+    "ClientLanguageMixin",
+    "ClientPacketListenerMixin",
+    "ConnectionMixin",
+    "KeyMappingMixin"
+  ],
+  "mixins": []
+}
